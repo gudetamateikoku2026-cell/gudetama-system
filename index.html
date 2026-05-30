@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackMate（ハックメイト）</title>
+    <style>
+        /* ピチカート・ファイヴ風のカラーパレット */
+        :root {
+            --bg-color: #FAF9F6;      /* 温かみのあるアイボリー */
+            --main-red: #E63946;      /* パキッとした鮮やかな赤 */
+            --main-orange: #F4A261;   /* ビタミンカラーのオレンジ */
+            --text-dark: #2B2D42;     /* 深みのあるダークグレー */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--main-red);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: var(--main-orange);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--main-orange);
+        }
+
+        .btn-search {
+            width: 100%;
+            background-color: var(--main-red);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-search:active {
+            transform: scale(0.98);
+        }
+
+        /* 3秒のローディング演出 */
+        .loading {
+            display: none;
+            margin: 30px 0;
+            font-weight: bold;
+            color: var(--main-orange);
+        }
+
+        .dot-flashing {
+            display: inline-block;
+            position: relative;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: var(--main-orange);
+            animation: dotFlashing 1s infinite linear alternate;
+        }
+
+        @keyframes dotFlashing {
+            0% { background-color: var(--main-orange); }
+            100% { background-color: rgba(244,162,97,0.2); }
+        }
+
+        /* 結果画面 */
+        .result-box {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .answer-text {
+            font-size: 18px;
+            line-height: 1.6;
+            font-weight: bold;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border-radius: 16px;
+            border-left: 5px solid var(--main-red);
+        }
+
+        .gudetama-mode {
+            border-left: 5px solid var(--main-orange) !important;
+            background-color: #FFFDF0 !important;
+        }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            background-color: #2A9D8F; /* いいね！用の綺麗なグリーン */
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .timeline {
+            width: 90%;
+            max-width: 400px;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timeline-item {
+            background: rgba(255,255,255,0.7);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.01);
+        }
+
+        .timeline-item .heart {
+            color: var(--main-red);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Hack<span>Mate</span></div>
+    </header>
+
+    <div class="container">
+        <input type="text" id="query" placeholder="何に困ってますか？（例: カビ、デート）">
+        <button class="btn-search" onclick="runHack()">3秒でハックを生成</button>
+
+        <div class="loading" id="loading">
+            AIが思考中<span class="dot-flashing"></span>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="answer-text" id="answerText">
+                <!-- ここに回答が出ます -->
+            </div>
+            <div id="actionArea">
+                <!-- ここにボタンが出ます -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 承認欲求がタイムラインに流れる仕組み（モックアップ） -->
+    <div class="timeline">
+        <div class="timeline-title">メイトたちの活動状況</div>
+        <div id="timelineList">
+            <div class="timeline-item"><span>メイトAさんが「冷製パスタハック」に挑戦中！</span><span class="heart">♥ 12</span></div>
+            <div class="timeline-item"><span>メイトBさんが「お風呂カビ瞬殺」を達成！</span><span class="heart">♥ 24</span></div>
+        </div>
+    </div>
+
+    <script>
+        function runHack() {
+            const query = document.getElementById('query').value;
+            if (!query) return alert('困っていることを入力してね！');
+
+            // 画面をリセットしてローディング表示
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            // 3秒（タイパの快感）のウェイトを再現
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                const resultBox = document.getElementById('resultBox');
+                const answerText = document.getElementById('answerText');
+                const actionArea = document.getElementById('actionArea');
+
+                // 確率20%で「ぐでたまOS（機転変更・脱力）」が発動する仕掛け
+                const isGudetama = Math.random() < 0.2;
+
+                if (isGudetama) {
+                    answerText.classList.add('gudetama-mode');
+                    answerText.innerText = "…てか、ぶっちゃけそれ今すぐやるのめんどくさくないですか？ 明日でよくね？ 代わりにベッドでゴロゴロしながら見られる今週のおすすめ映画ハック置いときますね。";
+                    
+                    actionArea.innerHTML = `
+                        <button class="btn-action" style="background-color: var(--main-orange);" onclick="pressLike('映画ハックでゴロゴロ')">
+                            わかる、明日やるわ（承認を強奪する）
+                        </button>
+                    `;
+                } else {
+                    answerText.classList.remove('gudetama-mode');
+                    answerText.innerText = `「${query}」の3秒ハック：ぶっかけるだけで劇的に解決する魔法のアイテムを発見しました。これを使って10分浮かせましょう！`;
+                    
+                    actionArea.innerHTML = `
+                        <button class="btn-action" onclick="pressLike('${query}ハック')">
+                            このハックに挑戦してメイトに知らせる
+                        </button>
+                    `;
+                }
+
+                resultBox.style.display = 'block';
+            }, 3000);
+        }
+
+        // いいねボタンを押すとタイムラインに流れる（幸福回路ハック）
+        function pressLike(hackName) {
+            const timeline = document.getElementById('timelineList');
+            const newItem = document.createElement('div');
+            newItem.className = 'timeline-item';
+            newItem.style.animation = 'fadeIn 0.5s ease';
+            newItem.innerHTML = `<span>あなたがあの「${hackName}」に挑戦中！</span><span class="heart">♥ 1</span>`;
+            
+            // 先頭に追加
+            timeline.insertBefore(newItem, timeline.firstChild);
+
+            // 1秒後にシステムから「いいね！」が自動で増える演出（サクラの自動化）
+            setTimeout(() => {
+                newItem.querySelector('.heart').innerText = "♥ 18（天才！）";
+                newItem.querySelector('.heart').style.transform = "scale(1.2)";
+                newItem.querySelector('.heart').style.transition = "transform 0.2s";
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
